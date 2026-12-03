@@ -956,6 +956,11 @@ impl WaylandWindowInner {
                         wegl_surface.resize(pixel_width, pixel_height, 0, 0);
                     }
                     if self.surface_factor != factor {
+                        // Tell the compositor first: allocating the buffer below can
+                        // fail, and then we would go on rendering at dpi * factor into
+                        // buffers that the compositor takes to be at scale 1
+                        self.surface().set_buffer_scale(factor as i32);
+                        self.surface_factor = factor;
                         let wayland_conn = Connection::get().unwrap().wayland();
                         let wayland_state = wayland_conn.wayland_state.borrow();
                         let mut pool = wayland_state.mem_pool.borrow_mut();
